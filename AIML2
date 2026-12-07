@@ -69,3 +69,15 @@ print("Best Grid Search Accuracy:", grid.best_score_ * 100, "%")
 print("\nCross Validation Scores:", cv_scores)
 print("Average Cross Validation Accuracy:",
       cv_scores.mean() * 100, "%")
+
+
+
+
+
+
+
+
+/////Command
+
+  -m pip install scikit-learn
+
