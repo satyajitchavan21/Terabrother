@@ -1,0 +1,107 @@
+
+from collections import deque
+import heapq
+
+# Graph representation
+graph = {
+    'A': ['B', 'C'],
+    'B': ['D', 'E'],
+    'C': ['F', 'G'],
+    'D': [],
+    'E': [],
+    'F': [],
+    'G': []
+}
+
+# Breadth First Search
+def BFS(start, goal):
+    queue = deque([[start]])
+    visited = set()
+
+    while queue:
+        path = queue.popleft()
+        node = path[-1]
+
+        if node == goal:
+            return path
+
+        if node not in visited:
+            visited.add(node)
+
+            for neighbour in graph[node]:
+                new_path = path + [neighbour]
+                queue.append(new_path)
+
+    return None
+
+
+# Depth First Search
+def DFS(start, goal):
+    stack = [[start]]
+    visited = set()
+
+    while stack:
+        path = stack.pop()
+        node = path[-1]
+
+        if node == goal:
+            return path
+
+        if node not in visited:
+            visited.add(node)
+
+            for neighbour in reversed(graph[node]):
+                new_path = path + [neighbour]
+                stack.append(new_path)
+
+    return None
+
+
+# Uniform Cost Search
+def UCS(start, goal):
+    priority_queue = [(0, [start])]
+    visited = set()
+
+    while priority_queue:
+        cost, path = heapq.heappop(priority_queue)
+        node = path[-1]
+
+        if node == goal:
+            return path, cost
+
+        if node not in visited:
+            visited.add(node)
+
+            for neighbour, edge_cost in graph_cost[node]:
+                if neighbour not in visited:
+                    heapq.heappush(
+                        priority_queue,
+                        (cost + edge_cost, path + [neighbour])
+                    )
+
+    return None, float('inf')
+
+
+# Weighted graph for UCS
+graph_cost = {
+    'A': [('B', 1), ('C', 4)],
+    'B': [('D', 2), ('E', 5)],
+    'C': [('F', 3), ('G', 2)],
+    'D': [],
+    'E': [],
+    'F': [],
+    'G': []
+}
+
+
+# Main program
+start = input("Enter starting node: ").upper()
+goal = input("Enter goal node: ").upper()
+
+print("\nBFS Path:", BFS(start, goal))
+print("DFS Path:", DFS(start, goal))
+
+path, cost = UCS(start, goal)
+
+print("UCS Path:", path)
+print("UCS Total Cost:", cost)
