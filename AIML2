@@ -1,0 +1,71 @@
+
+# Advanced Machine Learning and Model Optimization
+
+# Import libraries
+from sklearn.datasets import load_iris
+from sklearn.model_selection import (
+    train_test_split, GridSearchCV, cross_val_score
+)
+from sklearn.svm import SVC
+from sklearn.ensemble import RandomForestClassifier, AdaBoostClassifier
+from sklearn.metrics import accuracy_score
+
+# Load dataset
+iris = load_iris()
+X = iris.data
+y = iris.target
+
+# Split dataset into training and testing
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+
+# 1. Support Vector Machine
+svm = SVC(kernel='linear')
+svm.fit(X_train, y_train)
+svm_pred = svm.predict(X_test)
+svm_accuracy = accuracy_score(y_test, svm_pred)
+
+# 2. Random Forest
+rf = RandomForestClassifier(
+    n_estimators=100, random_state=42
+)
+rf.fit(X_train, y_train)
+rf_pred = rf.predict(X_test)
+rf_accuracy = accuracy_score(y_test, rf_pred)
+
+# 3. AdaBoost
+ada = AdaBoostClassifier(
+    n_estimators=50, random_state=42
+)
+ada.fit(X_train, y_train)
+ada_pred = ada.predict(X_test)
+ada_accuracy = accuracy_score(y_test, ada_pred)
+
+# 4. Hyperparameter Tuning using GridSearchCV
+parameters = {
+    'C': [0.1, 1, 10],
+    'kernel': ['linear', 'rbf']
+}
+
+grid = GridSearchCV(SVC(), parameters, cv=5)
+grid.fit(X_train, y_train)
+
+# 5. Cross Validation
+cv_scores = cross_val_score(
+    svm, X, y, cv=5
+)
+
+# Display results
+print("ADVANCED MACHINE LEARNING RESULTS")
+
+print("\nSVM Accuracy:", svm_accuracy * 100, "%")
+print("Random Forest Accuracy:", rf_accuracy * 100, "%")
+print("AdaBoost Accuracy:", ada_accuracy * 100, "%")
+
+print("\nBest Parameters:", grid.best_params_)
+print("Best Grid Search Accuracy:", grid.best_score_ * 100, "%")
+
+print("\nCross Validation Scores:", cv_scores)
+print("Average Cross Validation Accuracy:",
+      cv_scores.mean() * 100, "%")
