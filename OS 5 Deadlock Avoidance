@@ -1,0 +1,56 @@
+#include <stdio.h>
+
+int main() {
+    int n, m, i, j, alloc[10][10], max[10][10], need[10][10];
+    int work[10], done[10] = {0}, seq[10], count = 0;
+    printf("Processes and resource types (max 10): ");
+    scanf("%d %d", &n, &m);
+    if (n < 1 || n > 10 || m < 1 || m > 10) return 1;
+    printf("Allocation matrix:\n");
+    for (i = 0; i < n; i++)
+        for (j = 0; j < m; j++) scanf("%d", &alloc[i][j]);
+    printf("Max matrix:\n");
+    for (i = 0; i < n; i++)
+        for (j = 0; j < m; j++) {
+            scanf("%d", &max[i][j]);
+            need[i][j] = max[i][j] - alloc[i][j];
+        }
+    printf("Available: ");
+    for (j = 0; j < m; j++) scanf("%d", &work[j]);
+
+    printf("Need matrix:\n");
+    for (i = 0; i < n; i++) {
+        for (j = 0; j < m; j++) printf("%d ", need[i][j]);
+        printf("\n");
+    }
+
+    int found = 1;
+    while (found) {
+        found = 0;
+        for (i = 0; i < n; i++) {
+            if (done[i]) continue;
+            for (j = 0; j < m; j++)
+                if (need[i][j] > work[j]) break;
+            if (j == m) {
+                for (j = 0; j < m; j++) work[j] += alloc[i][j];
+                done[i] = 1;
+                seq[count++] = i;
+                found = 1;
+            }
+        }
+    }
+    if (count == n) {
+        printf("SAFE state. Sequence: ");
+        for (i = 0; i < n; i++) printf("P%d ", seq[i]);
+        printf("\n");
+    } else
+        printf("UNSAFE state\n");
+    return 0;
+}
+
+
+nano banker.c
+
+gcc banker.c -o banker
+
+./banker
