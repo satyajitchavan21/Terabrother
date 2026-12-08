@@ -1,0 +1,41 @@
+#include <stdio.h>
+#include <stdlib.h>
+
+int main() {
+    int n, head, r[100], done[100] = {0}, total = 0;
+    printf("Number of requests (max 100): ");
+    scanf("%d", &n);
+    if (n < 1 || n > 100) return 1;
+    printf("Requests: ");
+    for (int i = 0; i < n; i++) scanf("%d", &r[i]);
+    printf("Initial head: ");
+    scanf("%d", &head);
+
+    printf("Sequence: %d", head);
+    for (int k = 0; k < n; k++) {
+        int best = -1;
+        for (int i = 0; i < n; i++) {
+            if (done[i]) continue;
+            if (best == -1 || abs(r[i] - head) < abs(r[best] - head) ||
+                (abs(r[i] - head) == abs(r[best] - head) && r[i] > r[best]))
+                best = i;   /* tie: move away from spindle */
+        }
+        total += abs(r[best] - head);
+        head = r[best];
+        done[best] = 1;
+        printf(" -> %d", head);
+    }
+    printf("\nTotal head movement = %d\n", total);
+    return 0;
+}
+
+
+nano sstf.c
+
+gcc sstf.c -o sstf
+
+./sstf
+
+Number of requests (max 100): 7
+Requests: 82 170 43 140 24 16 190
+Initial head: 50
