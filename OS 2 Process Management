@@ -1,0 +1,70 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <unistd.h>
+#include <sys/wait.h>
+
+void sort(int a[], int n) {
+    for (int i = 0; i < n - 1; i++)
+        for (int j = 0; j < n - i - 1; j++)
+            if (a[j] > a[j + 1]) {
+                int t = a[j]; a[j] = a[j + 1]; a[j + 1] = t;
+            }
+}
+
+void show(const char *who, int a[], int n) {
+    printf("%s sorted: ", who);
+    for (int i = 0; i < n; i++) printf("%d ", a[i]);
+    printf("\n");
+}
+
+int main() {
+    int n, a[100], ch;
+    printf("Enter n (max 100): ");
+    if (scanf("%d", &n) != 1 || n < 1 || n > 100) return 1;
+    printf("Enter %d integers: ", n);
+    for (int i = 0; i < n; i++) scanf("%d", &a[i]);
+    printf("1.Fork+Wait 2.Zombie 3.Orphan\nChoice: ");
+    scanf("%d", &ch);
+    fflush(stdout);
+
+    pid_t pid = fork();
+    if (pid < 0) { perror("fork"); return 1; }
+
+    if (pid == 0) {
+        if (ch == 3) {
+            sleep(3);
+            printf("Orphan child: PID=%d, new PPID=%d\n", getpid(), getppid());
+        }
+        sort(a, n);
+        show("Child", a, n);
+        exit(0);
+    }
+
+    if (ch == 1) {
+        wait(NULL);
+        sort(a, n);
+        show("Parent", a, n);
+    } else if (ch == 2) {
+        sleep(2);
+        printf("Child %d is now zombie (Z):\n", pid);
+        fflush(stdout);
+        system("ps -el | grep Z");
+        wait(NULL);
+        sort(a, n);
+        show("Parent", a, n);
+    } else {
+        sort(a, n);
+        show("Parent", a, n);
+        printf("Parent %d exiting\n", getpid());
+    }
+    return 0;
+}
+
+
+
+
+nano process.c
+
+gcc process.c -o process
+
+./process
