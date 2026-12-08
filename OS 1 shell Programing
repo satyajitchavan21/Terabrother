@@ -1,0 +1,38 @@
+#!/bin/bash
+f="address.txt"
+while true
+do
+    echo
+    echo "1.Create 2.View 3.Insert 4.Delete 5.Modify 6.Exit"
+    read -p "Choice: " ch || exit
+    case $ch in
+    1) > "$f"; echo "Address book created" ;;
+    2) if [ -s "$f" ]; then echo "Name:Phone:City"; cat "$f"; else echo "No records"; fi ;;
+    3) read -p "Name: " n; read -p "Phone: " p; read -p "City: " c
+       echo "$n:$p:$c" >> "$f"; echo "Inserted" ;;
+    4|5) read -p "Name: " n
+       if [ -f "$f" ] && cut -d: -f1 "$f" | grep -Fxq -- "$n"; then
+           awk -F: -v n="$n" '$1 != n' "$f" > temp.txt
+           mv temp.txt "$f"
+           if [ $ch -eq 5 ]; then
+               read -p "New Name: " n; read -p "New Phone: " p; read -p "New City: " c
+               echo "$n:$p:$c" >> "$f"; echo "Modified"
+           else
+               echo "Deleted"
+           fi
+       else
+           echo "Record not found"
+       fi ;;
+    6) exit 0 ;;
+    *) echo "Invalid choice" ;;
+    esac
+done
+
+
+
+
+nano address.sh
+
+chmod +x address.sh
+
+./address.sh
