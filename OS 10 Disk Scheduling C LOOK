@@ -1,0 +1,45 @@
+#include <stdio.h>
+#include <stdlib.h>
+
+int head, total = 0;
+
+void move(int t) {
+    total += abs(t - head);
+    head = t;
+    printf(" -> %d", head);
+}
+
+int cmp(const void *a, const void *b) {
+    return *(const int *)a - *(const int *)b;
+}
+
+int main() {
+    int n, r[100], i, s = 0;
+    printf("Number of requests (max 100): ");
+    scanf("%d", &n);
+    if (n < 1 || n > 100) return 1;
+    printf("Requests: ");
+    for (i = 0; i < n; i++) scanf("%d", &r[i]);
+    printf("Initial head: ");
+    scanf("%d", &head);
+
+    qsort(r, n, sizeof(int), cmp);
+    while (s < n && r[s] < head) s++;
+
+    printf("Sequence: %d", head);
+    for (i = s; i < n; i++) move(r[i]);   /* away from spindle */
+    for (i = 0; i < s; i++) move(r[i]);   /* jump to lowest, continue */
+    printf("\nTotal head movement = %d\n", total);
+    return 0;
+}
+
+
+nano clook.c
+
+gcc clook.c -o clook
+
+./clook
+
+Number of requests (max 100): 7
+Requests: 82 170 43 140 24 16 190
+Initial head: 50
