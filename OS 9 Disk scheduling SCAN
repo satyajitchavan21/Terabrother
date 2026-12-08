@@ -1,0 +1,52 @@
+#include <stdio.h>
+#include <stdlib.h>
+
+int head, total = 0;
+
+void move(int t) {
+    total += abs(t - head);
+    head = t;
+    printf(" -> %d", head);
+}
+
+int cmp(const void *a, const void *b) {
+    return *(const int *)a - *(const int *)b;
+}
+
+int main() {
+    int n, r[100], i, s = 0;
+    int size;
+    printf("Number of requests (max 100): ");
+    scanf("%d", &n);
+    if (n < 1 || n > 100) return 1;
+    printf("Requests: ");
+    for (i = 0; i < n; i++) scanf("%d", &r[i]);
+    printf("Initial head: ");
+    scanf("%d", &head);
+    printf("Disk size (e.g. 200): ");
+    scanf("%d", &size);
+
+    qsort(r, n, sizeof(int), cmp);
+    while (s < n && r[s] < head) s++;
+
+    printf("Sequence: %d", head);
+    for (i = s; i < n; i++) move(r[i]);   /* away from spindle */
+    if (s > 0) {
+        if (head != size - 1) move(size - 1);   /* go to disk end */
+        for (i = s - 1; i >= 0; i--) move(r[i]);
+    }
+    printf("\nTotal head movement = %d\n", total);
+    return 0;
+}
+
+
+nano scan.c
+
+gcc scan.c -o scan
+
+./scan
+
+Number of requests (max 100): 7
+Requests: 82 170 43 140 24 16 190
+Initial head: 50
+Disk size (e.g. 200): 200
