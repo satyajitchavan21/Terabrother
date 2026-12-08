@@ -1,0 +1,61 @@
+#include <stdio.h>
+#include <string.h>
+#include <fcntl.h>
+#include <unistd.h>
+#include <sys/wait.h>
+
+int main() {
+    int p1[2], p2[2], n;
+    char path[256] = {0}, buf[256];
+    if (pipe(p1) < 0 || pipe(p2) < 0) { perror("pipe"); return 1; }
+    pid_t pid = fork();
+    if (pid < 0) { perror("fork"); return 1; }
+
+    if (pid == 0) {
+        close(p1[1]);
+        close(p2[0]);
+        read(p1[0], path, sizeof(path) - 1);
+        int f = open(path, O_RDONLY);
+        if (f < 0) {
+            char *msg = "Cannot open file\n";
+            write(p2[1], msg, strlen(msg));
+        } else {
+            while ((n = read(f, buf, sizeof(buf))) > 0)
+                write(p2[1], buf, n);
+            close(f);
+        }
+        close(p1[0]);
+        close(p2[1]);
+    } else {
+        close(p1[0]);
+        close(p2[1]);
+        printf("Enter file path: ");
+        fflush(stdout);
+        scanf("%255s", path);
+        write(p1[1], path, strlen(path) + 1);
+        close(p1[1]);
+        printf("File contents:\n");
+        fflush(stdout);
+        while ((n = read(p2[0], buf, sizeof(buf))) > 0)
+            write(1, buf, n);
+        close(p2[0]);
+        wait(NULL);
+    }
+    return 0;
+}
+
+
+
+nano pipefile.c
+
+gcc pipefile.c -o pipefile
+
+nano sample.txt
+
+Hello!
+This is my OS practical.
+IPC using Pipe and Fork.
+
+./pipefile
+
+Enter file path: sample.txt
