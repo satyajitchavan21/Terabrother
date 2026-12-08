@@ -1,0 +1,44 @@
+#include <stdio.h>
+#include <unistd.h>
+#include <pthread.h>
+#include <semaphore.h>
+#define N 5
+
+sem_t room, fork_s[N];
+
+void *philosopher(void *arg) {
+    int i = *(int *)arg;
+    for (int k = 0; k < 3; k++) {
+        printf("Philosopher %d thinking\n", i);
+        sleep(1);
+        sem_wait(&room);               /* only N-1 can try: no deadlock */
+        sem_wait(&fork_s[i]);
+        sem_wait(&fork_s[(i + 1) % N]);
+        printf("Philosopher %d eating\n", i);
+        sleep(1);
+        sem_post(&fork_s[(i + 1) % N]);
+        sem_post(&fork_s[i]);
+        sem_post(&room);
+    }
+    return NULL;
+}
+
+int main() {
+    pthread_t t[N];
+    int id[N];
+    sem_init(&room, 0, N - 1);
+    for (int i = 0; i < N; i++) sem_init(&fork_s[i], 0, 1);
+    for (int i = 0; i < N; i++) {
+        id[i] = i;
+        pthread_create(&t[i], NULL, philosopher, &id[i]);
+    }
+    for (int i = 0; i < N; i++) pthread_join(t[i], NULL);
+    return 0;
+}
+
+
+nano dining.c
+
+gcc dining.c -o dining -pthread
+
+./dining
